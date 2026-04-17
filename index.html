@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulateur Kanban</title>
+  <!-- Styles are injected via src/main.js (Vite) -->
+</head>
+<body>
+
+<!-- ═══════════════════════════════ SETTINGS MODAL ════════════════════════ -->
+<div class="modal fade simulation-settings-modal" tabindex="-1" aria-labelledby="settingsModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h5 class="modal-title" id="settingsModalLabel"><i class="bi bi-gear"></i> Simulation Settings</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab buttons -->
+        <ul class="nav nav-tabs mb-3" id="settingsTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-scenarios" type="button" role="tab">🎭 Scénarios</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-backlog" type="button" role="tab">Backlog</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-value" type="button" role="tab">Value</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-rules" type="button" role="tab">Rules</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-team" type="button" role="tab">Team</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-board" type="button" role="tab">Board</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-stats" type="button" role="tab">Stats</button>
+          </li>
+        </ul>
+
+        <!-- Tab panels -->
+        <div class="tab-content">
+
+          <!-- Scénarios -->
+          <div class="tab-pane fade show active" id="tab-scenarios" role="tabpanel">
+            <div class="scenarios-grid"></div>
+          </div>
+
+          <!-- Backlog -->
+          <div class="tab-pane fade" id="tab-backlog" role="tabpanel">
+            <table class="settings-table">
+              <tr>
+                <td>Prioritisation method</td>
+                <td><select data-model="columns.prioritisationStrategy">
+                  <option value="fifo">FIFO</option>
+                  <option value="value">Value</option>
+                  <option value="cd3">CD3</option>
+                </select></td>
+              </tr>
+            </table>
+            <div class="backlog-settings">
+              <div class="backlog-settings-temporal">
+                <table class="settings-table">
+                  <tr>
+                    <td>Stratégie de création des tâches</td>
+                    <td><select data-model="tasks.arrivalStrategy.current">
+                      <option value="up-to-limit">If Limit Allows</option>
+                      <option value="constant-push">Constant Push</option>
+                      <option value="random-push">Random Push</option>
+                      <option value="scrum">Scrum</option>
+                    </select></td>
+                  </tr>
+                  <tr data-for-option="constant-push">
+                    <td>Niveau de demandes constant:</td>
+                    <td><input type="text" data-model="tasks.arrivalStrategy.configs.constant-push.demand" /> items/day</td>
+                  </tr>
+                  <tr data-for-option="random-push">
+                    <td>Niveau de demande variable (autour de) :</td>
+                    <td><input type="text" data-model="tasks.arrivalStrategy.configs.random-push.demand" /> items/day</td>
+                  </tr>
+                  <tr data-for-option="random-push">
+                    <td>Taille des paquets attendu (autour de) :</td>
+                    <td><input type="text" data-model="tasks.arrivalStrategy.configs.random-push.batch-size" /> items</td>
+                  </tr>
+                  <tr data-for-option="scrum">
+                    <td>Iteration length:</td>
+                    <td><input type="text" data-model="tasks.arrivalStrategy.configs.scrum.length" /> days</td>
+                  </tr>
+                  <tr data-for-option="scrum">
+                    <td>Tasks per iteration:</td>
+                    <td><input type="text" data-model="tasks.arrivalStrategy.configs.scrum.tasks" /> tasks</td>
+                  </tr>
+                  <tr data-for-option="scrum">
+                    <td>Substract existing WIP from new tasks number?</td>
+                    <td><input type="checkbox" data-model="tasks.arrivalStrategy.configs.scrum.include-existing" /></td>
+                  </tr>
+                </table>
+              </div>
+              <div class="backlog-settings-task-size">
+                <table class="settings-table task-size-strategies">
+                  <tr>
+                    <td>Task size strategy</td>
+                    <td colspan="2"><select data-model="tasks.sizeStrategy.current">
+                      <option value="constant">Constant</option>
+                      <option value="normal">Normal Distribution</option>
+                      <option value="tshirt">S/M/L/XL</option>
+                    </select></td>
+                  </tr>
+                  <tr data-for-option="tshirt">
+                    <td></td><td>Effort (h)</td><td>Probability (%)</td>
+                  </tr>
+                  <tr data-for-option="tshirt">
+                    <td>Small:</td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.small-effort" /></td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.small-probability" /></td>
+                  </tr>
+                  <tr data-for-option="tshirt">
+                    <td>Medium:</td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.medium-effort" /></td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.medium-probability" /></td>
+                  </tr>
+                  <tr data-for-option="tshirt">
+                    <td>Large:</td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.large-effort" /></td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.large-probability" /></td>
+                  </tr>
+                  <tr data-for-option="tshirt">
+                    <td>XLarge:</td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.xlarge-effort" /></td>
+                    <td><input type="text" data-model="tasks.sizeStrategy.configs.tshirt.xlarge-probability" /></td>
+                  </tr>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Value -->
+          <div class="tab-pane fade" id="tab-value" role="tabpanel">
+            <table class="settings-table">
+              <tr>
+                <td>Valeur par jour (moyen):</td>
+                <td><input type="text" data-model="value.mean" /> $/jour</td>
+              </tr>
+              <tr>
+                <td>Valeur par jour (variation):</td>
+                <td><input type="text" data-model="value.variation" /></td>
+              </tr>
+              <tr>
+                <td>Capitalisation démarre après (depuis la création de la tâche):</td>
+                <td><input type="text" data-model="value.start" /> jours</td>
+              </tr>
+              <tr>
+                <td>Durée de la capitalisation:</td>
+                <td><input type="text" data-model="value.duration" /> jours</td>
+              </tr>
+            </table>
+            <img src="value-diagram.svg" alt="Value diagram" class="mt-3" />
+          </div>
+
+          <!-- Rules -->
+          <div class="tab-pane fade" id="tab-rules" role="tabpanel">
+            <table class="settings-table">
+              <tr>
+                <td>Limite de travail en cours pour une personne</td>
+                <td><input type="text" maxlength="2" data-model="maxTasksOnOnePerson" /></td>
+              </tr>
+              <tr>
+                <td>Nombre maximum de personnes travaillant sur une seule tâche</td>
+                <td><input type="text" maxlength="2" data-model="maxPeopleOnOneTask" /></td>
+              </tr>
+              <tr>
+                <td>Coût du changement de contexte</td>
+                <td><input type="text" maxlength="2" data-model="warmupTime" /> hours</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Team -->
+          <div class="tab-pane fade simulation-settings-team-tab" id="tab-team" role="tabpanel">
+            <div class="simulation-settings-team">
+              <h6>Team members headcount and productivity</h6>
+              <table class="settings-table who-works-where"></table>
+              <div class="team-config-buttons mt-2">
+                <button type="button" class="btn btn-sm btn-outline-primary team-member-add">Add a new row</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Board -->
+          <div class="tab-pane fade board-config-div" id="tab-board" role="tabpanel">
+            <p class="text-warning-emphasis"><i class="bi bi-exclamation-triangle"></i> Changes in board layout will reset your simulation! Save the changes by pressing Save.</p>
+            <table class="board-config table table-sm">
+              <tbody>
+                <tr>
+                  <th></th>
+                  <th>Nom du groupe</th>
+                  <th>Nom de la colonne</th>
+                  <th>Nom complet</th>
+                  <th>File d'attente ?</th>
+                  <th></th>
+                </tr>
+              </tbody>
+            </table>
+            <div class="board-config-buttons mt-2 d-flex gap-2">
+              <button type="button" class="btn btn-sm btn-outline-secondary board-config-add-column">Add new column</button>
+              <button type="button" class="btn btn-sm btn-danger board-config-save">Save and reload</button>
+            </div>
+          </div>
+
+          <!-- Stats -->
+          <div class="tab-pane fade" id="tab-stats" role="tabpanel">
+            <table class="settings-table">
+              <tr>
+                <td>No. of days to calculate moving averages</td>
+                <td><input type="text" maxlength="3" data-model="stats.noOfDaysForMovingAverage" /></td>
+              </tr>
+            </table>
+          </div>
+
+        </div><!-- /tab-content -->
+      </div><!-- /modal-body -->
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<!-- ════════════════════════════════ MAIN APP ══════════════════════════════ -->
+<div class="kanban-app">
+
+  <!-- Toolbar -->
+  <div class="top-toolbar card shadow-sm">
+    <div class="toolbar-inner">
+
+      <!-- Time -->
+      <div class="time-display">
+        <span class="time-label">Jour</span>
+        <span class="day badge bg-primary">01</span>
+        <span class="time-label">heure</span>
+        <span class="hour badge bg-secondary">09:00</span>
+      </div>
+
+      <!-- Playback buttons -->
+      <div class="playback-buttons">
+        <button type="button" class="btn btn-success btn-sm play" title="Play"><i class="bi bi-play-fill"></i></button>
+        <button type="button" class="btn btn-warning btn-sm pause" title="Pause"><i class="bi bi-pause-fill"></i></button>
+        <button type="button" class="btn btn-danger btn-sm stop" title="Stop"><i class="bi bi-stop-fill"></i></button>
+        <button type="button" class="btn btn-outline-primary btn-sm step" title="Avancer d'1 heure"><i class="bi bi-skip-forward-fill"></i> +1h</button>
+        <button type="button" class="btn btn-outline-danger btn-sm expedite-inject" title="Injecter une tâche urgente"><i class="bi bi-lightning-charge-fill"></i> Urgent</button>
+        <button type="button" class="btn btn-outline-secondary btn-sm block-inject" title="Bloquer une tâche au hasard (3-4 jours)"><i class="bi bi-slash-circle"></i> Bloquer</button>
+      </div>
+
+      <!-- Speed slider -->
+      <div class="speed-control">
+        <label class="speed-label">Vitesse</label>
+        <input type="range" class="form-range timescale" min="1" max="200" value="100" />
+      </div>
+
+      <!-- Title -->
+      <div class="app-title">
+        <span class="title-main">Flux Kanban</span>
+        <span class="title-sub">Simulateur</span>
+      </div>
+
+      <!-- Actions -->
+      <div class="toolbar-actions">
+        <button type="button" class="btn btn-outline-secondary btn-sm show" title="Montrer/cacher stats">
+          <i class="bi bi-bar-chart"></i>
+        </button>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal"
+                data-bs-target=".simulation-settings-modal" title="Settings">
+          <i class="bi bi-gear"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Board -->
+  <div class="board-wrapper">
+    <div class="board-scroll">
+      <table class="board">
+        <tr></tr>
+        <tr></tr>
+        <tr class="tasks"></tr>
+      </table>
+    </div>
+    <!-- Task tooltip -->
+    <div class="task-details" style="display:none">
+      <p class="task-details-title">Task <span data-task-detail="name"></span></p>
+      <div class="task-details-work"></div>
+      <div class="task-details-people"></div>
+      <p class="task-details-since">Since: <span data-task-detail="since"></span></p>
+    </div>
+  </div>
+
+  <!-- Stats bar -->
+  <div class="general-stats">
+    <span class="stat-chip"><strong>Avg. WIP:</strong> <span class="stats-wip">-</span></span>
+    <span class="stat-chip"><strong>Avg. Lead Time:</strong> <span class="stats-lead-time">-</span>d</span>
+    <span class="stat-chip"><strong>Avg. Throughput:</strong> <span class="stats-throughput">-</span>/d</span>
+    <span class="stat-chip"><strong>WIP/LT:</strong> <span class="stats-wip-lead-time">-</span></span>
+    <span class="stat-chip"><strong>Avg. utilisation:</strong> <span class="stats-utilisation">-</span>%</span>
+  </div>
+
+  <!-- Bottom charts tabs -->
+  <div class="bottom-menu">
+    <ul class="nav nav-tabs chart-tabs" id="chartTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target=".simulation-littles-tab" type="button" role="tab">WIP/LT/TH/UT</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target=".simulation-cfd-tab" type="button" role="tab">CFD</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target=".simulation-scatterplot-tab" type="button" role="tab">Scatterplot</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target=".simulation-cod-tab" type="button" role="tab">Economics</button>
+      </li>
+    </ul>
+
+    <div class="tab-content chart-tab-content">
+      <div class="tab-pane fade show active simulation-littles-tab" role="tabpanel">
+        <canvas class="chart-canvas-littles"></canvas>
+      </div>
+      <div class="tab-pane fade simulation-cfd-tab" role="tabpanel">
+        <canvas class="chart-canvas-cfd"></canvas>
+        <div class="simulation-cfd-settings mt-2">
+          Column grouping: <div class="simulation-cfd-settings-checkboxes d-inline-flex gap-2"></div>
+        </div>
+      </div>
+      <div class="tab-pane fade simulation-scatterplot-tab" role="tabpanel">
+        <canvas class="chart-canvas-scatterplot"></canvas>
+      </div>
+      <div class="tab-pane fade simulation-cod-tab" role="tabpanel">
+        <canvas class="chart-canvas-cod"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="app-footer">
+    <a href="https://github.com/mgajdzik/flow" target="_blank">v. 1.0.0</a>
+    <span class="mx-2">·</span>
+    <a href="https://raw.githubusercontent.com/mgajdzik/flow/master/LICENSE" target="_blank">MIT License</a>
+  </div>
+
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

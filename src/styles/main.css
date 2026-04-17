@@ -1,0 +1,570 @@
+/* ════════════════════════════════════════
+   Design system — Kanban Simulator
+   ════════════════════════════════════════ */
+
+:root {
+  --color-bg:       #f8f9fa;
+  --color-surface:  #ffffff;
+  --color-border:   #e2e8f0;
+  --color-primary:  #3b82f6;
+  --color-muted:    #64748b;
+
+  --team-color-0: #3b82f6;
+  --team-color-1: #d97706;
+  --team-color-2: #06b6d4;
+  --team-color-3: #6366f1;
+  --team-color-4: #ec4899;
+  --team-color-5: #10b981;
+  --team-color-6: #f59e0b;
+  --team-color-7: #22d3ee;
+  --team-color-8: #0891b2;
+
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  background: var(--color-bg);
+  margin: 0;
+  padding: 0;
+}
+
+/* ── App shell ────────────────────────────────────── */
+
+.kanban-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  gap: 0;
+}
+
+/* ── Top toolbar ──────────────────────────────────── */
+
+.top-toolbar {
+  border-radius: 0 !important;
+  border-left: none !important;
+  border-right: none !important;
+  border-top: none !important;
+}
+
+.toolbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  flex-wrap: wrap;
+}
+
+.time-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+}
+
+.time-label { color: var(--color-muted); }
+
+.playback-buttons { display: flex; gap: 4px; }
+
+.speed-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 160px;
+}
+.speed-label { color: var(--color-muted); font-size: 12px; white-space: nowrap; }
+.timescale { width: 120px; }
+
+.app-title {
+  flex: 1;
+  text-align: center;
+}
+.title-main {
+  display: block;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--color-primary);
+}
+.title-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.toolbar-actions { display: flex; gap: 4px; }
+
+/* ── Board ────────────────────────────────────────── */
+
+.board-wrapper {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-height: 320px;
+  transition: max-height 0.3s ease;
+  background: #e8edf2;           /* slate tint so column cells stand out */
+  border-bottom: 2px solid #c8d0db;
+  position: relative;
+}
+
+.board-scroll { /* natural width — table-layout:fixed handles sizing */ }
+
+.board {
+  width: 100%;                   /* always fills the viewport */
+  min-width: 560px;              /* minimum readable width before scroll kicks in */
+  border-collapse: separate;
+  border-spacing: 2px;           /* subtle gap between columns */
+  table-layout: fixed;           /* equal columns, strictly 100% wide */
+}
+
+/* Group-level header (top row, spans children) */
+.board tr:nth-child(1) th {
+  text-align: center;
+  background: #334155;           /* dark slate — group label */
+  color: #f8fafc;
+  border: none;
+  border-radius: 4px 4px 0 0;
+  padding: 3px 8px;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+/* Sub-column header (second row) */
+.board tr:nth-child(2) th {
+  text-align: center;
+  background: #475569;
+  color: #e2e8f0;
+  border: none;
+  border-radius: 0;
+  padding: 3px 6px;
+  font-weight: 600;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Standalone columns that rowspan=2 */
+.board tr:nth-child(1) th[rowspan] {
+  background: #334155;
+  color: #f8fafc;
+  border-radius: 4px 4px 0 0;
+  vertical-align: middle;
+}
+
+/* ── Blocked task ───────────────────────────────────────────────────────── */
+.task.task-blocked {
+  background: repeating-linear-gradient(
+    -45deg,
+    #f5f3ff,
+    #f5f3ff 5px,
+    #ede9fe 5px,
+    #ede9fe 10px
+  );
+  border-left-color: #7c3aed !important;
+  border-left-width: 4px;
+  opacity: 0.85;
+}
+
+.blocked-badge {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 800;
+  color: #7c3aed;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+/* ── Expedite (urgent) task ─────────────────────────────────────────────── */
+@keyframes expedite-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 23, 68, 0.6); }
+  50%       { box-shadow: 0 0 0 5px rgba(255, 23, 68, 0); }
+}
+
+.task.task-expedite {
+  background: #fff0f0;
+  border-left-color: #ff1744 !important;
+  border-left-width: 4px;
+  animation: expedite-pulse 1.2s ease-in-out infinite;
+}
+
+.expedite-badge {
+  display: inline-block;
+  font-size: 8px;
+  font-weight: 800;
+  color: #ff1744;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-right: 3px;
+  vertical-align: middle;
+}
+
+/* Task count badge inside header */
+.col-count {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 800;
+  color: rgba(255,255,255,0.85);
+  margin-left: 3px;
+  min-width: 14px;
+}
+
+/* WIP limit exceeded — column header turns red */
+.board th.wip-exceeded {
+  background: #dc2626 !important;
+  color: #fff !important;
+}
+
+/* WIP limit exceeded — task cell gets a subtle red tint */
+.tasks td.wip-exceeded {
+  background: #fff0f0 !important;
+  outline: 1px solid #fca5a5;
+}
+
+/* WIP limit input inside header */
+.board th input[type="text"] {
+  width: 32px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 3px;
+  padding: 1px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: #fff;
+  margin-left: 4px;
+}
+.board th input[type="text"]:focus {
+  outline: none;
+  background: rgba(255,255,255,0.3);
+  border-color: #fff;
+}
+
+.tasks { height: 100%; }
+
+.tasks td {
+  text-align: center;
+  background: #ffffff;
+  border: none;
+  border-radius: 0 0 4px 4px;
+  vertical-align: top;
+  padding: 2px;              /* tight padding — table-layout:fixed handles width */
+  overflow: hidden;
+  min-height: 210px;         /* ≈ 5 task cards — prevents board resizing as tasks transit */
+}
+
+/* ── Task cards ───────────────────────────────────── */
+
+.task {
+  background: var(--color-surface);
+  border-radius: 4px;
+  padding: 3px 5px 2px;
+  margin: 2px;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-primary);
+  text-align: left;
+  font-size: 10px;
+  cursor: default;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.task-name {
+  font-weight: 600;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.task-footer {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.task-status {
+  display: inline-flex;
+  gap: 1px;
+  flex-shrink: 0;
+}
+
+.task .progress {
+  flex: 1;
+  height: 4px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  overflow: hidden;
+  min-width: 20px;
+}
+
+.task .progress-bar {
+  height: 100%;
+  background: var(--color-primary);
+  border-radius: 2px;
+  transition: none;
+}
+
+.task-animation {
+  animation: taskAppear 0.2s ease;
+}
+
+.task-animation .progress-bar {
+  transition: width 0.1s ease;
+}
+
+@keyframes taskAppear {
+  from { opacity: 0.4; transform: translateY(-4px); }
+  to   { opacity: 1;   transform: translateY(0); }
+}
+
+/* ── Task tooltip ─────────────────────────────────── */
+
+.task-details {
+  position: absolute;
+  z-index: 100;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  pointer-events: none;
+  min-width: 140px;
+  font-size: 12px;
+}
+
+.task-details p { margin: 0 0 2px; }
+.task-details-title { font-weight: 600; }
+.task-details-since { color: var(--color-muted); font-size: 11px; }
+
+/* ── People icons ─────────────────────────────────── */
+
+.person { font-size: 12px; }
+.waiting { color: #94a3b8; font-size: 12px; }
+
+/* ── Stats bar ────────────────────────────────────── */
+
+.general-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.stat-chip {
+  background: #f1f5f9;
+  border-radius: 12px;
+  padding: 2px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* ── Bottom charts ────────────────────────────────── */
+
+.bottom-menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+}
+
+.chart-tabs { padding: 0 8px; border-bottom: 1px solid var(--color-border); }
+
+.chart-tab-content { flex: 1; }
+
+.chart-tab-content .tab-pane {
+  height: 280px;
+  padding: 8px;
+  display: none;
+}
+
+.chart-tab-content .tab-pane.show.active { display: flex; flex-direction: column; }
+
+.chart-tab-content canvas {
+  flex: 1;
+  width: 100% !important;
+}
+
+.simulation-cfd-tab {
+  flex-direction: row !important;
+}
+.simulation-cfd-tab canvas { flex: 1; }
+
+.simulation-cfd-settings {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: #f8f9fa;
+  border-left: 1px solid var(--color-border);
+  font-size: 12px;
+}
+
+/* ── Settings modal ───────────────────────────────── */
+
+.settings-table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.settings-table tr:hover { background: #f8f9fa; }
+
+.settings-table tr td {
+  text-align: left;
+  padding: 4px 6px;
+}
+
+.settings-table tr td:first-child {
+  text-align: right;
+  color: var(--color-muted);
+  padding-right: 8px;
+}
+
+.settings-table input[type="text"] {
+  width: 60px;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+.settings-table select {
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 2px 4px;
+}
+
+/* Board config */
+.board-config { margin: 0 auto; text-align: center; }
+.board-config th { text-align: center; }
+.board-config .drag-handle { cursor: grab; color: var(--color-muted); }
+.board-column-remove { color: #ef4444; cursor: pointer; }
+.team-member-remove { color: #ef4444; cursor: pointer; }
+
+/* Backlog strategies: hide/show rows */
+.backlog-settings { display: flex; gap: 16px; }
+.backlog-settings > div { flex: 1; }
+
+/* Who works where */
+.who-works-where { width: auto; margin: 0 auto; }
+.who-works-where th { text-align: center; padding: 4px 6px; }
+
+/* ── Footer ───────────────────────────────────────── */
+
+.app-footer {
+  padding: 6px 12px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--color-muted);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.app-footer a { color: var(--color-muted); text-decoration: none; }
+.app-footer a:hover { color: var(--color-primary); }
+
+/* ══════════════════════════════════════════════════════
+   Scénarios prédéfinis
+   ══════════════════════════════════════════════════════ */
+
+/* Grid of scenario cards */
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 4px 2px;
+}
+
+/* Individual card */
+.scenario-card {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: box-shadow 0.15s;
+  border-left-width: 4px;
+}
+.scenario-card:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.10); }
+
+/* Left border accent by color */
+.scenario-card--success   { border-left-color: #16a34a; }
+.scenario-card--danger    { border-left-color: #dc2626; }
+.scenario-card--warning   { border-left-color: #d97706; }
+.scenario-card--secondary { border-left-color: #64748b; }
+
+/* Card header (emoji + tag) */
+.scenario-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.scenario-emoji { font-size: 1.3rem; line-height: 1; }
+
+/* Tag badge */
+.scenario-tag {
+  font-size: 9px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+.scenario-tag--success   { background: #dcfce7; color: #15803d; }
+.scenario-tag--danger    { background: #fee2e2; color: #b91c1c; }
+.scenario-tag--warning   { background: #fef3c7; color: #92400e; }
+.scenario-tag--secondary { background: #f1f5f9; color: #475569; }
+
+/* Card text */
+.scenario-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1e293b;
+}
+.scenario-desc {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin: 0;
+  line-height: 1.4;
+  flex: 1;
+}
+
+/* Load button */
+.scenario-load-btn {
+  font-size: 0.75rem;
+  padding: 3px 10px;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* Toast notification */
+.scenario-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #1e293b;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: none;
+  z-index: 9999;
+}
+.scenario-toast--visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}

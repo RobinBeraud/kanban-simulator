@@ -1,0 +1,19 @@
+{
+  "name": "kanban-simulator",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.3",
+    "bootstrap-icons": "^1.11.3",
+    "chart.js": "^4.4.2",
+    "sortablejs": "^1.15.2"
+  },
+  "devDependencies": {
+    "vite": "^5.2.0"
+  }
+}
