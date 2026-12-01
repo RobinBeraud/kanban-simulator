@@ -1,9 +1,7 @@
 MIT License
 
-Copyright (c) mgajdzik, author of the original Kanban Flow Simulator
-(https://github.com/mgajdzik/flow, MIT License)
-Copyright (c) 2026 Robin Béraud-Sudreau (ES modules and Vite migration,
-scenarios, interface)
+Copyright (c) mgajdzik (original Kanban Flow Simulator)
+Copyright (c) 2026 Robin Béraud-Sudreau
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
